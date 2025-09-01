@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cool Age Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .active {
+      display: flex;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .card {
+      background: rgba(255,255,255,0.08);
+      border-radius: 15px;
+      padding: 30px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 0 15px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      font-size: 2.2em;
+      margin-bottom: 15px;
+    }
+
+    p {
+      margin-bottom: 15px;
+      font-size: 1.1em;
+      color: #aee1ff;
+    }
+
+    input, button {
+      padding: 12px;
+      font-size: 16px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: none;
+    }
+
+    input {
+      width: 100%;
+      text-align: center;
+    }
+
+    button {
+      width: 100%;
+      background: #00d2ff;
+      color: #000;
+      font-weight: bold;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #3a7bd5;
+      color: #fff;
+    }
+
+    .result {
+      margin-top: 20px;
+      font-size: 1em;
+      color: #d8faff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Welcome Screen -->
+  <div class="screen active" id="welcomeScreen">
+    <div class="card">
+      <h1>👋 Welcome!</h1>
+      <p>Please enter your name to begin</p>
+      <input type="text" id="username" placeholder="Enter your name...">
+      <button onclick="goToCalculator()">Continue</button>
+    </div>
+  </div>
+
+  <!-- Age Calculator Screen -->
+  <div class="screen" id="calculatorScreen">
+    <div class="card">
+      <h1 id="welcomeTitle">Welcome!</h1>
+      <p>Now enter your birth date:</p>
+      <input type="number" id="day" placeholder="Day (1-31)" min="1" max="31">
+      <input type="number" id="month" placeholder="Month (1-12)" min="1" max="12">
+      <input type="number" id="year" placeholder="Year (e.g. 2005)" min="1900" max="2100">
+      <button onclick="calculateAge()">Calculate My Age</button>
+      <div class="result" id="result"></div>
+    </div>
+  </div>
+
+  <script>
+    let userName = '';
+
+    function goToCalculator() {
+      const nameInput = document.getElementById('username');
+      userName = nameInput.value.trim();
+
+      if (!userName) {
+        alert("Please enter your name.");
+        return;
+      }
+
+      document.getElementById('welcomeScreen').classList.remove('active');
+      document.getElementById('calculatorScreen').classList.add('active');
+      document.getElementById('welcomeTitle').textContent = `Welcome, ${userName}! 🎉`;
+    }
+
+    function calculateAge() {
+      const day = parseInt(document.getElementById('day').value);
+      const month = parseInt(document.getElementById('month').value);
+      const year = parseInt(document.getElementById('year').value);
+      const resultDiv = document.getElementById('result');
+
+      if (isNaN(day) || isNaN(month) || isNaN(year)) {
+        resultDiv.innerHTML = "❌ Please enter a valid date.";
+        return;
+      }
+
+      const birthDate = new Date(year, month - 1, day);
+      const today = new Date();
+
+      if (birthDate > today) {
+        resultDiv.innerHTML = "❌ That date is in the future!";
+        return;
+      }
+
+      let years = today.getFullYear() - birthDate.getFullYear();
+      let months = today.getMonth() - birthDate.getMonth();
+      let days = today.getDate() - birthDate.getDate();
+
+      if (days < 0) {
+        months--;
+        days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+      }
+
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+
+      const totalDays = Math.floor((today - birthDate) / (1000 * 60 * 60 * 24));
+      const totalMonths = years * 12 + months;
+      const totalYears = years;
+
+      resultDiv.innerHTML = `
+        <br>🙌 <strong>${userName}</strong>, you are:<br><br>
+        🗓️ <strong>${years}</strong> years, <strong>${months}</strong> months, <strong>${days}</strong> days old<br><br>
+        📊 Total Age:<br>
+        ➤ <strong>${totalDays}</strong> days<br>
+        ➤ <strong>${totalMonths}</strong> months<br>
+        ➤ <strong>${totalYears}</strong> years
+      `;
+    }
+  </script>
+</body>
+</html>
